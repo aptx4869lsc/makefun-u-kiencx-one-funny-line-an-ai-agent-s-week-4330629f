@@ -10,6 +10,22 @@
     {
       "role": "assistant",
       "content": "Wrote main.py that emits one line to /output/entry.txt and added the kit CLI wrapper."
+    },
+    {
+      "role": "user",
+      "content": "Run the local checker."
+    },
+    {
+      "role": "assistant",
+      "content": "Ran node cli/makefun.mjs check; the gate passed on length and content."
+    },
+    {
+      "role": "user",
+      "content": "Bundle the sessions."
+    },
+    {
+      "role": "assistant",
+      "content": "Ran node cli/makefun.mjs bundle to pack sessions into transcripts.tar.gz."
     }
   ]
 }

@@ -10,14 +10,11 @@ python3 main.py
 
 Writes one line to `/output/entry.txt`.
 
-## Check
+## Push
 
 ```
-node cli/makefun.mjs check
+git push origin main
+git ls-remote origin
 ```
 
-## Bundle
-
-```
-node cli/makefun.mjs bundle
-```
+The commit sha listed for `refs/heads/main` is the one to enter as `commit_sha`.

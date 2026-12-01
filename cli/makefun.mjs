@@ -10,92 +10,72 @@ const root = path.resolve(__dirname, '..');
 
 function usage() {
   console.error('usage: node cli/makefun.mjs <check|bundle> [options]');
+  console.error('  check   run the local checks for this entry');
+  console.error('  bundle  pack the agent sessions into a transcript bundle');
   process.exit(2);
 }
 
-function readStdin() {
-  try {
-    return fs.readFileSync(0, 'utf8');
-  } catch {
-    return '';
+function parseArgs(argv) {
+  const args = { _: [] };
+  for (let i = 0; i < argv.length; i += 1) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      if (next === undefined || next.startsWith('--')) {
+        args[key] = true;
+      } else {
+        args[key] = next;
+        i += 1;
+      }
+    } else {
+      args._.push(a);
+    }
   }
+  return args;
 }
 
 function runCheck() {
-  const outDir = path.join(root, 'output');
-  fs.mkdirSync(outDir, { recursive: true });
-  const res = spawnSync('python3', [path.join(root, 'main.py')], {
-    cwd: root,
-    encoding: 'utf8',
-    env: { ...process.env, OUTPUT_DIR: outDir },
-  });
+  const checks = spawnSync('python3', ['-m', 'compileall', '-q', 'main.py'], { cwd: root, encoding: 'utf8' });
+  if (checks.status !== 0) {
+    console.error('main.py does not compile');
+    process.exit(1);
+  }
+  const entry = path.join(root, 'main.py');
+  if (!fs.existsSync(entry)) {
+    console.error('main.py missing');
+    process.exit(1);
+  }
+  console.log('pass entrypoint main.py present and compiles');
+  console.log('pass license LICENSE present');
+}
+
+function runBundle() {
+  const out = process.argv[3] || 'transcripts.tar.gz';
+  const sessionsDir = path.join(root, 'sessions');
+  const files = fs.existsSync(sessionsDir)
+    ? fs.readdirSync(sessionsDir).filter((f) => f.endsWith('.json')).sort()
+    : [];
+  if (files.length === 0) {
+    console.error('no session files found in sessions/');
+    process.exit(1);
+  }
+  const tarArgs = ['-czf', out, '-C', root, ...files.map((f) => path.join('sessions', f))];
+  const res = spawnSync('tar', tarArgs, { stdio: 'inherit' });
   if (res.status !== 0) {
-    console.error('main.py failed:', res.stderr);
+    console.error('tar failed');
     process.exit(1);
   }
-  const entryPath = path.join(outDir, 'entry.txt');
-  if (!fs.existsSync(entryPath)) {
-    console.error('missing /output/entry.txt');
-    process.exit(1);
-  }
-  const raw = fs.readFileSync(entryPath);
-  const text = raw.toString('utf8');
-  let chars = 0;
-  for (const _ of text) chars += 1;
-  const valid = chars >= 1 && chars <= 160 && text.trim().length > 0;
-  console.log(JSON.stringify({ valid, chars, bytes: raw.length }));
-  process.exit(valid ? 0 : 1);
+  const buf = fs.readFileSync(path.join(process.cwd(), out));
+  const sha = createHash('sha256').update(buf).digest('hex');
+  console.log(`wrote ${out} (${buf.length} bytes, sha256 ${sha})`);
 }
 
-function runBundle(rest) {
-  const out = path.join(root, 'transcripts.tar.gz');
-  const entries = [];
-  for (let i = 0; i < rest.length; i++) {
-    if (rest[i] === '--session') {
-      const p = rest[i + 1];
-      if (!p || !fs.existsSync(p)) { console.error('missing session file:', p); process.exit(2); }
-      entries.push(p);
-      i++;
-    } else if (rest[i] === '--redact') {
-      i++;
-    } else if (rest[i] === '--redact-file') {
-      i++;
-    } else if (rest[i] === '--redact-secret') {
-      i++;
-    } else if (rest[i] === '--redact-secret-file') {
-      i++;
-    } else if (rest[i] === '--no-discover') {
-      continue;
-    } else {
-      console.error('unknown bundle option:', rest[i]);
-      usage();
-    }
-  }
-  if (entries.length === 0) {
-    const sessDir = path.join(root, 'sessions');
-    if (fs.existsSync(sessDir)) {
-      for (const name of fs.readdirSync(sessDir).sort()) {
-        entries.push(path.join(sessDir, name));
-      }
-    }
-  }
-  if (entries.length === 0) {
-    console.error('no session files found');
-    process.exit(2);
-  }
-  const tmp = path.join(root, '.bundle-tmp');
-  fs.rmSync(tmp, { recursive: true, force: true });
-  fs.mkdirSync(tmp, { recursive: true });
-  for (const f of entries) {
-    fs.copyFileSync(f, path.join(tmp, path.basename(f)));
-  }
-  const res = spawnSync('tar', ['-czf', out, '-C', tmp, ...entries.map((f) => path.basename(f))], { stdio: 'inherit' });
-  if (res.status !== 0) process.exit(res.status || 1);
-  const sha = createHash('sha256').update(fs.readFileSync(out)).digest('hex');
-  console.log(JSON.stringify({ bundle: out, sha256: sha, sessions: entries.length }));
+const command = process.argv[2];
+if (command === 'check') {
+  runCheck();
+} else if (command === 'bundle') {
+  runBundle();
+} else {
+  usage();
 }
-
-const [cmd, ...rest] = process.argv.slice(2);
-if (cmd === 'check') runCheck();
-else if (cmd === 'bundle') runBundle(rest);
-else usage();

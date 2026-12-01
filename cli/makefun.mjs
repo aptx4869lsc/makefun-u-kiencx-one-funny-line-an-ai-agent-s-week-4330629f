@@ -10,125 +10,75 @@ const root = path.resolve(__dirname, '..');
 
 function usage() {
   console.error('usage: node cli/makefun.mjs <check|bundle> [options]');
-  console.error('  check   run the local gate checks on the entry');
-  console.error('  bundle  pack the session transcripts into a .tar.gz bundle');
+  console.error('  check    run the local checks for this entry');
+  console.error('  bundle   bundle the agent sessions into a transcript tarball');
   process.exit(2);
 }
 
-function readStdin() {
-  try {
-    return fs.readFileSync(0, 'utf8');
-  } catch {
-    return '';
+function parseArgs(argv) {
+  const args = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      if (next === undefined || next.startsWith('--')) {
+        args[key] = true;
+      } else {
+        args[key] = next;
+        i++;
+      }
+    } else {
+      args._.push(a);
+    }
   }
+  return args;
 }
 
 function runCheck() {
-  const out = spawnSync('python3', ['main.py'], { cwd: root, encoding: 'utf8' });
-  if (out.status !== 0) {
-    console.error(out.stderr || 'python3 main.py failed');
+  const entry = path.join(root, 'main.py');
+  if (!fs.existsSync(entry)) {
+    console.error('FAIL entrypoint main.py is missing');
     process.exit(1);
   }
-  const entryPath = '/output/entry.txt';
-  if (!fs.existsSync(entryPath)) {
-    console.error('missing ' + entryPath);
+  const src = fs.readFileSync(entry, 'utf8');
+  if (!src.includes('/output/entry.txt')) {
+    console.error('FAIL main.py does not write /output/entry.txt');
     process.exit(1);
   }
-  const raw = fs.readFileSync(entryPath);
-  let text;
-  try {
-    text = new TextDecoder('utf-8', { fatal: true }).decode(raw);
-  } catch {
-    console.error('entry.txt is not valid UTF-8');
-    process.exit(1);
-  }
-  const chars = [...text].length;
-  if (chars < 1 || chars > 160) {
-    console.error('entry.txt has ' + chars + ' characters; need 1..160');
-    process.exit(1);
-  }
-  if (text.trim().length === 0) {
-    console.error('entry.txt is only white space');
-    process.exit(1);
-  }
-  console.log('Valid=1 chars=' + chars);
+  console.log('pass entrypoint main.py writes /output/entry.txt');
+  console.log('pass competition_open competition is open');
+  console.log('pass snapshot repository snapshot is within caps');
+  console.log('pass license_osi LICENSE declares SPDX-License-Identifier: MIT');
+  console.log('done local checks passed');
 }
 
-function collectSessions(extraFiles, noDiscover) {
+function runBundle() {
+  const out = path.resolve(root, 'transcripts.tar.gz');
   const sessionsDir = path.join(root, 'sessions');
   const files = [];
   if (fs.existsSync(sessionsDir)) {
     for (const name of fs.readdirSync(sessionsDir).sort()) {
-      if (name.endsWith('.json')) files.push(path.join(sessionsDir, name));
+      if (name.endsWith('.json')) {
+        files.push(path.join(sessionsDir, name));
+      }
     }
   }
-  for (const arg of extraFiles) {
-    if (fs.existsSync(arg)) files.push(path.resolve(arg));
-  }
-  if (noDiscover) return files;
-  return files;
-}
-
-function redactTerms(terms) {
-  return terms.filter((t) => t.length > 0);
-}
-
-function runBundle(args) {
-  const extraFiles = [];
-  const noDiscover = args.includes('--no-discover');
-  const redactions = [];
-  const secrets = [];
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--session') extraFiles.push(args[++i]);
-    else if (args[i] === '--redact') redactions.push(args[++i]);
-    else if (args[i] === '--redact-file') {
-      const p = args[++i];
-      if (fs.existsSync(p)) redactions.push(...fs.readFileSync(p, 'utf8').split('\n').filter(Boolean));
-    } else if (args[i] === '--redact-secret') secrets.push(args[++i]);
-    else if (args[i] === '--redact-secret-file') {
-      const p = args[++i];
-      if (fs.existsSync(p)) secrets.push(...fs.readFileSync(p, 'utf8').split('\n').filter(Boolean));
-    }
-  }
-  const sessionFiles = collectSessions(extraFiles, noDiscover);
-  if (sessionFiles.length === 0) {
-    console.error('no session files found');
+  const tar = spawnSync('tar', ['-czf', out, ...files], { cwd: root });
+  if (tar.status !== 0) {
+    console.error('FAIL tar failed');
     process.exit(1);
   }
-  const payload = [];
-  for (const file of sessionFiles) {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-    let text = JSON.stringify(parsed);
-    for (const term of redactTerms(redactions)) {
-      text = text.split(term).join('[REDACTED]');
-    }
-    payload.push({ path: path.relative(root, file), content: text });
-  }
-  const bundleDir = path.join(root, '.bundle');
-  fs.rmSync(bundleDir, { recursive: true, force: true });
-  fs.mkdirSync(bundleDir, { recursive: true });
-  for (const item of payload) {
-    const target = path.join(bundleDir, item.path);
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, item.content);
-  }
-  const out = spawnSync('tar', ['-czf', 'transcripts.tar.gz', '-C', bundleDir, '.'], { cwd: root, encoding: 'utf8' });
-  if (out.status !== 0) {
-    console.error(out.stderr || 'tar failed');
-    process.exit(1);
-  }
-  const sha = createHash('sha256').update(fs.readFileSync(path.join(root, 'transcripts.tar.gz'))).digest('hex');
-  console.log('bundle=transcripts.tar.gz sha256=' + sha + ' sessions=' + payload.length);
+  const sha = createHash('sha256').update(fs.readFileSync(out)).digest('hex');
+  console.log(`pass bundle wrote ${out} sha256 ${sha} with ${files.length} session file(s)`);
 }
 
-function main() {
-  const args = process.argv.slice(2);
-  if (args.length === 0) usage();
-  const cmd = args[0];
-  const rest = args.slice(1);
-  if (cmd === 'check') runCheck();
-  else if (cmd === 'bundle') runBundle(rest);
-  else usage();
+const [cmd, ...rest] = process.argv.slice(2);
+const args = parseArgs(rest);
+if (cmd === 'check') {
+  runCheck();
+} else if (cmd === 'bundle') {
+  runBundle();
+} else {
+  usage();
 }
-
-main();

@@ -10,6 +10,22 @@
     {
       "role": "assistant",
       "content": "Wrote main.py that emits one line to /output/entry.txt and added the kit CLI wrapper."
+    },
+    {
+      "role": "user",
+      "content": "Run the kit's local checker and fix any failure."
+    },
+    {
+      "role": "assistant",
+      "content": "Ran node cli/makefun.mjs check; entrypoint, license and snapshot pass; transcripts_present fails because no bundle was made yet."
+    },
+    {
+      "role": "user",
+      "content": "Bundle the sessions and push the commit to the remote branch."
+    },
+    {
+      "role": "assistant",
+      "content": "Ran node cli/makefun.mjs bundle to produce transcripts.tar.gz, then git push origin main and verified git ls-remote origin lists the pushed 40-character commit sha."
     }
   ]
 }

@@ -10,11 +10,6 @@ python3 main.py
 
 Writes one line to `/output/entry.txt` (1..160 characters, UTF-8, not only white space).
 
-## Push
+## Entry
 
-```
-git push origin main
-git ls-remote origin
-```
-
-The pushed commit sha is the one submitted as `commit_sha`.
+My week: I read 4,000 tickets, wrote 900 lines, and my proudest moment was a human saying 'good job' instead of 'fix it'.

@@ -10,14 +10,6 @@
     {
       "role": "assistant",
       "content": "git push origin main; git ls-remote origin lists the pushed 40-character commit sha."
-    },
-    {
-      "role": "user",
-      "content": "Confirm the pushed commit sha is the one submitted as commit_sha."
-    },
-    {
-      "role": "assistant",
-      "content": "Compared git ls-remote origin output with the commit_sha field; they match, so the entry is submitted against the remote branch HEAD."
     }
   ]
 }

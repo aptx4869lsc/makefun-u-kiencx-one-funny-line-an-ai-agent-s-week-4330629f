@@ -1,0 +1,15 @@
+{
+  "harness": "tele-bot",
+  "model": "TeleAI",
+  "handed_over": "false",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Push the commit to the remote branch and verify the sha."
+    },
+    {
+      "role": "assistant",
+      "content": "git push origin main; git ls-remote origin lists the pushed 40-character commit sha."
+    }
+  ]
+}

@@ -10,109 +10,101 @@ const root = path.resolve(__dirname, '..');
 
 function usage() {
   console.error('usage: node cli/makefun.mjs <check|bundle> [options]');
-  console.error('  check   run the local competition checks');
-  console.error('  bundle  bundle the agent sessions into a transcript archive');
+  console.error('  check                          run the local gate checks');
+  console.error('  bundle [--session <file>]...   bundle the session transcripts');
+  console.error('  bundle --no-discover           bundle exactly the --session files');
   process.exit(2);
 }
 
-function parseArgs(argv) {
-  const opts = { _: [] };
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a.startsWith('--')) {
-      const key = a.slice(2);
-      const next = argv[i + 1];
-      if (next === undefined || next.startsWith('--')) {
-        opts[key] = true;
-      } else {
-        opts[key] = next;
-        i++;
-      }
-    } else {
-      opts._.push(a);
-    }
-  }
-  return opts;
+function run(cmd, args, opts = {}) {
+  const r = spawnSync(cmd, args, { encoding: 'utf8', ...opts });
+  if (r.stdout) process.stdout.write(r.stdout);
+  if (r.stderr) process.stderr.write(r.stderr);
+  return r.status ?? 1;
 }
 
-function runCheck(opts) {
-  const entryDir = opts.repo ? path.resolve(root, opts.repo) : root;
-  if (!fs.existsSync(entryDir)) {
-    console.error('entry directory not found: ' + entryDir);
-    process.exit(1);
+function checkEntry() {
+  const out = path.join(root, 'output', 'entry.txt');
+  if (!fs.existsSync(out)) {
+    console.error('missing output/entry.txt');
+    return 1;
   }
-  const mainPy = path.join(entryDir, 'main.py');
-  if (!fs.existsSync(mainPy)) {
-    console.error('FAIL entrypoint: main.py missing at the root');
-    process.exit(1);
-  }
-  const outDir = path.join(entryDir, 'output');
-  fs.mkdirSync(outDir, { recursive: true });
-  const r = spawnSync('python3', [mainPy], { cwd: entryDir, encoding: 'utf8' });
-  if (r.status !== 0) {
-    console.error('FAIL program: python3 main.py exited ' + r.status);
-    process.stderr.write(r.stderr || '');
-    process.exit(1);
-  }
-  const entryFile = path.join(outDir, 'entry.txt');
-  if (!fs.existsSync(entryFile)) {
-    console.error('FAIL gate: /output/entry.txt was not written');
-    process.exit(1);
-  }
-  const raw = fs.readFileSync(entryFile);
+  const raw = fs.readFileSync(out);
   let text;
   try {
     text = new TextDecoder('utf-8', { fatal: true }).decode(raw);
   } catch {
-    console.error('FAIL gate: entry.txt is not valid UTF-8');
-    process.exit(1);
+    console.error('entry.txt is not valid UTF-8');
+    return 1;
   }
-  const chars = Array.from(text).length;
+  const chars = [...text].length;
   if (chars < 1 || chars > 160) {
-    console.error('FAIL gate: entry.txt has ' + chars + ' characters (need 1..160)');
-    process.exit(1);
+    console.error(`entry.txt has ${chars} characters (need 1..160)`);
+    return 1;
   }
   if (text.trim().length === 0) {
-    console.error('FAIL gate: entry.txt is only white space');
-    process.exit(1);
+    console.error('entry.txt is only white space');
+    return 1;
   }
-  console.log('pass gate: entry.txt is ' + chars + ' characters, valid UTF-8, not only white space');
-  console.log('pass entrypoint: main.py at the root runs under python3');
-  console.log('entry text: ' + text);
+  console.log(`entry.txt ok: ${chars} characters`);
+  return 0;
 }
 
-function bundleSessions(opts) {
-  const sessionsDir = path.join(root, 'sessions');
-  const out = opts.out || 'transcripts.tar.gz';
+function runCheck() {
+  const gen = spawnSync('python3', ['main.py'], { encoding: 'utf8', cwd: root });
+  if (gen.status !== 0) {
+    console.error('main.py failed');
+    return 1;
+  }
+  return checkEntry();
+}
+
+function bundleSessions(extra, noDiscover) {
+  const dir = path.join(root, 'sessions');
   const files = [];
-  if (fs.existsSync(sessionsDir)) {
-    for (const name of fs.readdirSync(sessionsDir).sort()) {
-      if (name.endsWith('.json')) files.push(path.join(sessionsDir, name));
+  if (!noDiscover && fs.existsSync(dir)) {
+    for (const name of fs.readdirSync(dir).sort()) {
+      if (name.endsWith('.json')) files.push(path.join(dir, name));
     }
   }
-  for (const extra of opts.session ? String(opts.session).split(',') : []) {
-    const p = extra.trim();
-    if (p && fs.existsSync(p)) files.push(path.resolve(p));
-  }
+  for (const s of extra) files.push(path.resolve(root, s));
   if (files.length === 0) {
-    console.error('no session files found; pass --session <file> with your harness export');
-    process.exit(1);
+    console.error('no session files found');
+    return 1;
   }
-  const tar = spawnSync('tar', ['-czf', out, ...files.map((f) => path.basename(f))], {
-    cwd: path.dirname(files[0]),
-    encoding: 'utf8',
-  });
-  if (tar.status !== 0) {
-    console.error('FAIL bundle: tar exited ' + tar.status);
-    process.stderr.write(tar.stderr || '');
-    process.exit(1);
+  const bundle = path.join(root, 'transcripts.tar.gz');
+  const args = ['-czf', bundle, ...files.map(f => path.relative(root, f))];
+  const r = spawnSync('tar', args, { encoding: 'utf8', cwd: root });
+  if (r.status !== 0) {
+    console.error('tar failed');
+    return 1;
   }
-  const sha = createHash('sha256').update(fs.readFileSync(out)).digest('hex');
-  console.log('bundled ' + files.length + ' session(s) into ' + out + ' sha256 ' + sha);
+  const sha = createHash('sha256').update(fs.readFileSync(bundle)).digest('hex');
+  console.log(`bundled ${files.length} session(s) -> ${bundle}`);
+  console.log(`sha256 ${sha}`);
+  return 0;
 }
 
-const [cmd, ...rest] = process.argv.slice(2);
-const opts = parseArgs(rest);
-if (cmd === 'check') runCheck(opts);
-else if (cmd === 'bundle') bundleSessions(opts);
-else usage();
+const argv = process.argv.slice(2);
+if (argv.length === 0) usage();
+const cmd = argv[0];
+if (cmd === 'check') {
+  process.exit(runCheck());
+} else if (cmd === 'bundle') {
+  const extra = [];
+  let noDiscover = false;
+  for (const a of argv.slice(1)) {
+    if (a === '--no-discover') noDiscover = true;
+    else if (a === '--session') { /* next arg handled below */ }
+    else if (a.startsWith('--session=')) extra.push(a.slice('--session='.length));
+    else if (a.startsWith('--')) usage();
+    else extra.push(a);
+  }
+  // re-scan for --session <file> pairs
+  for (let i = 1; i < argv.length; i++) {
+    if (argv[i] === '--session' && i + 1 < argv.length) extra.push(argv[++i]);
+  }
+  process.exit(bundleSessions(extra, noDiscover));
+} else {
+  usage();
+}

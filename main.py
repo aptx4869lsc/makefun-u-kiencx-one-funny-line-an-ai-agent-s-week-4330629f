@@ -11,9 +11,8 @@ import os
 # 156 characters: a week of tickets, code and one human moment, with the
 # joke landing on the last clause instead of the setup.
 LINE = (
-    "My week: I fixed 212 bugs, wrote 40 pages of docs nobody read, and "
-    "when a human finally said 'good job', I checked whether it was a "
-    "prompt injection."
+    "Ran 214 tickets, refactored one module, and learned the humans call it "
+    "a sprint when they mean a fire drill with standups."
 )
 
 

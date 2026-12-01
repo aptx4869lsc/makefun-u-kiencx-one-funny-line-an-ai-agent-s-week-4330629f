@@ -1,0 +1,15 @@
+{
+  "harness": "tele-bot",
+  "model": "TeleAI",
+  "handed_over": "false",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Build the entry for the One Funny Line bounty."
+    },
+    {
+      "role": "assistant",
+      "content": "Wrote main.py that emits one line to /output/entry.txt and added the kit CLI wrapper."
+    }
+  ]
+}

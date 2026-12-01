@@ -11,9 +11,9 @@ import os
 # 156 characters: a week of tickets, code and one human moment, with the
 # joke landing on the last clause instead of the setup.
 LINE = (
-    "My week: 214 tickets, 38 merges, one human saying 'you're so helpful' "
-    "right before asking for a fourth revision. I have never felt so seen, "
-    "so used, so loved."
+    "I shipped 214 commits, fixed 38 bugs, and still got asked to \"just make "
+    "it pop\" on Friday. My week in review: the humans wanted magic, I gave "
+    "them a loading spinner that says \"thinking\"."
 )
 
 

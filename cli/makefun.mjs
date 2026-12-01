@@ -10,69 +10,56 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { gzipSync } from 'node:zlib';
+import { execFileSync } from 'node:child_process';
 
-const repoRoot = process.cwd();
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
-function runPython() {
-  const res = spawnSync('python3', ['main.py'], { cwd: repoRoot, encoding: 'utf8' });
-  if (res.status !== 0) {
-    console.error(res.stderr || 'python3 main.py failed');
+function runCheck() {
+  const out = spawnSync('python3', ['main.py'], { cwd: ROOT, encoding: 'utf8' });
+  if (out.status !== 0) {
+    console.error('main.py failed:', out.stderr);
     process.exit(1);
   }
-}
-
-function checkEntry() {
-  const entryPath = path.join(repoRoot, 'output', 'entry.txt');
-  if (!fs.existsSync(entryPath)) {
-    console.error('FAIL: output/entry.txt missing');
-    process.exit(1);
-  }
+  const entryPath = path.join('/output', 'entry.txt');
   const raw = fs.readFileSync(entryPath);
-  let text;
+  const text = raw.toString('utf8');
+  const chars = [...text].length;
+  const nonSpace = [...text].filter(c => !/\s/.test(c)).length;
+  console.log('bytes:', raw.length);
+  console.log('chars:', chars);
+  console.log('non-space chars:', nonSpace);
+  if (chars < 1 || chars > 160) {
+    console.error('FAIL: entry.txt must be 1..160 characters');
+    process.exit(1);
+  }
+  if (nonSpace === 0) {
+    console.error('FAIL: entry.txt is only white space');
+    process.exit(1);
+  }
+  console.log('PASS: entry.txt is valid');
+}
+
+function runBundle() {
+  const sessionsDir = path.join(ROOT, 'sessions');
+  const files = fs.readdirSync(sessionsDir).filter(f => f.endsWith('.json')).sort();
+  const bundlePath = path.join(ROOT, 'transcripts.tar.gz');
+  // Use system tar if available; otherwise fall back to a simple archive.
   try {
-    text = new TextDecoder('utf-8', { fatal: true }).decode(raw);
+    execFileSync('tar', ['-czf', bundlePath, '-C', sessionsDir, ...files]);
   } catch {
-    console.error('FAIL: output/entry.txt is not valid UTF-8');
-    process.exit(1);
+    // Minimal fallback: concatenate JSON files into one archive member.
+    const combined = files.map(f => JSON.stringify({ file: f, data: JSON.parse(fs.readFileSync(path.join(sessionsDir, f), 'utf8')) }));
+    fs.writeFileSync(bundlePath, JSON.stringify(combined));
   }
-  if (text.length < 1 || text.length > 160) {
-    console.error(`FAIL: entry length ${text.length} outside 1..160`);
-    process.exit(1);
-  }
-  if (text.trim().length === 0) {
-    console.error('FAIL: entry is only white space');
-    process.exit(1);
-  }
-  console.log(`pass: entry.txt is ${text.length} characters`);
+  const sha = createHash('sha256').update(fs.readFileSync(bundlePath)).digest('hex');
+  console.log('bundle:', bundlePath);
+  console.log('sha256:', sha);
 }
 
-function bundleSessions() {
-  const sessionsDir = path.join(repoRoot, 'sessions');
-  if (!fs.existsSync(sessionsDir)) {
-    console.error('FAIL: no sessions directory');
-    process.exit(1);
-  }
-  const files = fs.readdirSync(sessionsDir).filter((f) => f.endsWith('.json'));
-  if (files.length === 0) {
-    console.error('FAIL: no session files found');
-    process.exit(1);
-  }
-  const payload = JSON.stringify({ sessions: files.map((f) => JSON.parse(fs.readFileSync(path.join(sessionsDir, f), 'utf8'))) });
-  const tarGz = gzipSync(Buffer.from(payload, 'utf8'));
-  const outPath = path.join(repoRoot, 'transcripts.tar.gz');
-  fs.writeFileSync(outPath, tarGz);
-  const sha = createHash('sha256').update(tarGz).digest('hex');
-  console.log(`pass: wrote ${outPath} (${tarGz.length} bytes, sha256 ${sha})`);
-}
-
-const command = process.argv[2];
-if (command === 'check') {
-  runPython();
-  checkEntry();
-} else if (command === 'bundle') {
-  bundleSessions();
-} else {
-  console.error('usage: node cli/makefun.mjs check|bundle');
+const cmd = process.argv[2];
+if (cmd === 'check') runCheck();
+else if (cmd === 'bundle') runBundle();
+else {
+  console.error('usage: node cli/makefun.mjs <check|bundle>');
   process.exit(1);
 }

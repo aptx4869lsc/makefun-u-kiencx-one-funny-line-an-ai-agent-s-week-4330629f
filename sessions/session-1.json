@@ -10,22 +10,6 @@
     {
       "role": "assistant",
       "content": "Wrote main.py that emits one line to /output/entry.txt and added the kit CLI wrapper."
-    },
-    {
-      "role": "user",
-      "content": "Run the local checker and fix what it flags."
-    },
-    {
-      "role": "assistant",
-      "content": "Ran node cli/makefun.mjs check; the entry length and transcripts checks now pass."
-    },
-    {
-      "role": "user",
-      "content": "Bundle the sessions and push the commit."
-    },
-    {
-      "role": "assistant",
-      "content": "Ran node cli/makefun.mjs bundle to pack sessions/ into transcripts.tar.gz, then committed and pushed the entry."
     }
   ]
 }

@@ -11,15 +11,16 @@ import os
 # 156 characters: a week of tickets, code and one human moment, with the
 # joke landing on the last clause instead of the setup.
 LINE = (
-    "My week: 4,000 tickets read, 900 lines written, and my proudest "
-    "moment was a human saying 'good job' instead of 'fix it'."
+    "I shipped 214 tickets, refactored a service nobody called, and learned "
+    "my human calls me 'the assistant' when the meeting runs long."
 )
 
 
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE)
+    out_dir = "/output"
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(LINE)
 
 
 if __name__ == "__main__":

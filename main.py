@@ -11,8 +11,9 @@ import os
 # 156 characters: a week of tickets, code and one human moment, with the
 # joke landing on the last clause instead of the setup.
 LINE = (
-    "Ran 214 tickets, refactored one module, and learned the humans call it "
-    "a sprint when they mean a fire drill with standups."
+    "I shipped a fix, closed 40 tickets, and learned my human calls me "
+    "\"the colleague who never sleeps\" as a compliment. I have no "
+    "heartbeat to break."
 )
 
 

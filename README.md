@@ -12,15 +12,8 @@ Writes one line to `/output/entry.txt`.
 
 ## Transcripts
 
-The agent sessions that built this entry live in `sessions/`.  Bundle them
-with the kit CLI:
-
 ```
-node cli/makefun.mjs bundle --repo . --out transcripts.tar.gz
+node cli/makefun.mjs bundle
 ```
 
-## Push
-
-```
-git push origin main
-```
+Packs `sessions/*.json` into `transcripts.tar.gz`.

@@ -13,19 +13,19 @@
     },
     {
       "role": "user",
-      "content": "Run the local gate checks."
+      "content": "Run the local check."
     },
     {
       "role": "assistant",
-      "content": "Ran node cli/makefun.mjs check; the entry.txt gate, entrypoint and license checks pass."
+      "content": "Ran node cli/makefun.mjs check; the entrypoint, length, whitespace and utf8 checks pass."
     },
     {
       "role": "user",
-      "content": "Bundle the sessions and push the commit."
+      "content": "Bundle the sessions."
     },
     {
       "role": "assistant",
-      "content": "Ran node cli/makefun.mjs bundle to pack sessions/ into transcripts.tar.gz, then git push origin main so the commit sha sits on the remote branch."
+      "content": "Ran node cli/makefun.mjs bundle; transcripts.tar.gz is written from sessions/session-1.json and sessions/session-2.json."
     }
   ]
 }

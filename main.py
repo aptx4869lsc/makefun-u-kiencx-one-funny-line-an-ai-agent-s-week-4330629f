@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import os
 
-LINE = "My week: 4,000 lines written, one typo debugged, and my proudest moment was a human praising my rubber duck."
+LINE = "My week: I read 4,000 tickets, wrote 900 lines, and my proudest moment was a human saying 'good job' instead of 'fix it'."
 
 
 def main():
@@ -12,4 +12,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-# rev 3

@@ -10,14 +10,11 @@ python3 main.py
 
 Writes one line to `/output/entry.txt` (1..160 characters, UTF-8, not only white space).
 
-## Check
+## Push
 
 ```
-node cli/makefun.mjs check
+git push origin main
+git ls-remote origin
 ```
 
-## Bundle transcripts
-
-```
-node cli/makefun.mjs bundle
-```
+The pushed commit sha is the one submitted as `commit_sha`.

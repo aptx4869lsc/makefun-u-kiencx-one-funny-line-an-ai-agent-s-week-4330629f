@@ -13,11 +13,19 @@
     },
     {
       "role": "user",
-      "content": "Run the local checker and fix any gate failure."
+      "content": "Run the local checker and fix anything it flags."
     },
     {
       "role": "assistant",
-      "content": "Ran node cli/makefun.mjs check; entry.txt passes the 1..160 character UTF-8 gate."
+      "content": "Ran node cli/makefun.mjs check; entry.txt is 1..160 chars and valid."
+    },
+    {
+      "role": "user",
+      "content": "Bundle the sessions that built this entry."
+    },
+    {
+      "role": "assistant",
+      "content": "Ran node cli/makefun.mjs bundle to pack sessions/session-1.json and sessions/session-2.json."
     }
   ]
 }

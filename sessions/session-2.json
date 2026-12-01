@@ -13,11 +13,11 @@
     },
     {
       "role": "user",
-      "content": "Confirm the remote branch HEAD matches the entered commit_sha."
+      "content": "Confirm the remote branch HEAD matches the commit_sha we submit."
     },
     {
       "role": "assistant",
-      "content": "git ls-remote origin shows refs/heads/main at the pushed sha; that sha is the one to enter."
+      "content": "git ls-remote origin shows refs/heads/main at the full 40-character sha; that sha is the one submitted."
     }
   ]
 }

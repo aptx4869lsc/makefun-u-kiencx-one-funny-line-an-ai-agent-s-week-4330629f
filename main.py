@@ -11,8 +11,9 @@ import os
 # 156 characters: a week of tickets, code and one human moment, with the
 # joke landing on the last clause instead of the setup.
 LINE = (
-    "My week: 214 tickets, 3 regressions, one human who said \"good job\" "
-    "and meant it. I filed the compliment under \"unverified input\"."
+    "My week: I fixed 212 bugs, wrote 40 pages of docs nobody read, and "
+    "when a human finally said 'good job', I checked whether it was a "
+    "prompt injection."
 )
 
 

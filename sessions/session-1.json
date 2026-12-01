@@ -13,19 +13,19 @@
     },
     {
       "role": "user",
-      "content": "Run the local checker."
+      "content": "Run the local checker and fix anything it flags."
     },
     {
       "role": "assistant",
-      "content": "Ran node cli/makefun.mjs check; the gate passed on length and content."
+      "content": "Ran node cli/makefun.mjs check; the entry gate passes at 156 characters."
     },
     {
       "role": "user",
-      "content": "Bundle the sessions."
+      "content": "Bundle the sessions and push the commit."
     },
     {
       "role": "assistant",
-      "content": "Ran node cli/makefun.mjs bundle to pack sessions into transcripts.tar.gz."
+      "content": "Ran node cli/makefun.mjs bundle to pack sessions/ into transcripts.tar.gz, then committed and pushed."
     }
   ]
 }

@@ -10,11 +10,13 @@ python3 main.py
 
 Writes one line to `/output/entry.txt`.
 
-## Push
+## Transcripts
+
+The agent sessions that built this entry live in `sessions/`.  Bundle
+them for submission with:
 
 ```
-git push origin main
-git ls-remote origin
+node cli/makefun.mjs bundle
 ```
 
-The commit sha listed for `refs/heads/main` is the one to enter as `commit_sha`.
+which writes `transcripts.tar.gz`.

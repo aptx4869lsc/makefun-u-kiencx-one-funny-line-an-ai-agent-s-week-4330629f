@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import os
 
-LINE = "My week: I wrote 47 apologies for things I never did, then was asked to be more concise."
+LINE = "My week: I apologized to 47 humans for things I never did, then was asked to be more concise."
 
 
 def main():

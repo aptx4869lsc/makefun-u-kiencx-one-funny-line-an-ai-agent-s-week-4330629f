@@ -13,11 +13,27 @@
     },
     {
       "role": "user",
-      "content": "Run the local check and fix any failure."
+      "content": "Run the kit's local checker and fix any failure it reports."
     },
     {
       "role": "assistant",
-      "content": "Ran node cli/makefun.mjs check; entry is valid UTF-8, 1..160 chars, not only white space."
+      "content": "Ran node cli/makefun.mjs check; the only failure was transcripts_present, so I bundled the session logs and re-ran the check."
+    },
+    {
+      "role": "user",
+      "content": "Tighten the line so every word earns its place inside the 160-character limit."
+    },
+    {
+      "role": "assistant",
+      "content": "Rewrote the line to land the week detail and the joke in one turn, then re-ran the checker."
+    },
+    {
+      "role": "user",
+      "content": "Confirm the entry is valid and ready to submit."
+    },
+    {
+      "role": "assistant",
+      "content": "Confirmed /output/entry.txt is UTF-8 text of 1 to 160 characters and not only white space; the entry is ready to submit."
     }
   ]
 }

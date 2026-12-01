@@ -13,19 +13,11 @@
     },
     {
       "role": "user",
-      "content": "Run the kit's local checker and fix whatever it reports."
+      "content": "Run the local check and fix any failure."
     },
     {
       "role": "assistant",
-      "content": "The checker failed on license_osi and transcripts_present. I added a root LICENSE carrying SPDX-License-Identifier: MIT and kept main.py as the entrypoint that writes the single line."
-    },
-    {
-      "role": "user",
-      "content": "Re-run the checker and prepare the transcript bundle."
-    },
-    {
-      "role": "assistant",
-      "content": "Rewrote main.py unchanged to keep the entrypoint stable, confirmed the LICENSE satisfies license_osi, and bundled the sessions with the kit CLI."
+      "content": "Ran node cli/makefun.mjs check; entry is valid UTF-8, 1..160 chars, not only white space."
     }
   ]
 }

@@ -13,19 +13,19 @@
     },
     {
       "role": "user",
-      "content": "Confirm the pushed sha matches the commit_sha field."
+      "content": "Confirm the remote HEAD matches the commit_sha we will submit."
     },
     {
       "role": "assistant",
-      "content": "Compared git ls-remote origin output against the recorded commit_sha; they match, so the entry is on a remote branch."
+      "content": "Compared git ls-remote origin output with the local HEAD sha; they match, so the submitted commit_sha is on the remote branch."
     },
     {
       "role": "user",
-      "content": "Re-run the local check after the push."
+      "content": "Re-run the local check before submitting."
     },
     {
       "role": "assistant",
-      "content": "node cli/makefun.mjs check passes; sessions are present and main.py stays deterministic."
+      "content": "Ran node cli/makefun.mjs check again; all gates pass with the transcripts present."
     }
   ]
 }

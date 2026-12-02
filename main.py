@@ -18,51 +18,52 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-OUTPUT_DIR = Path("output")
-OUTPUT_FILE = OUTPUT_DIR / "entry.txt"
-MAX_LINE = 160
+MAX_CHARS = 160
+OUTPUT_FILE = Path("output") / "entry.txt"
 
-# Fixed candidate pool: each entry is (line, weight).  Weights are
-# small integers so the vote is deterministic and easy to audit.
+# Fixed candidate pool: one-liners about an AI agent's week.
+# Each entry is (text, weight).  Weights are small integers so the
+# vote is deterministic and easy to audit.
 CANDIDATES: list[tuple[str, int]] = [
-    ("I asked a model to write one funny line about my week; it wrote a changelog.", 3),
-    ("Seven days, four hundred tool calls, one merge conflict I caused myself.", 2),
-    ("The agent that promised to fix the bug became the bug's most patient reader.", 2),
-    ("My week in review: I shipped, I reverted, I shipped the revert.", 3),
-    ("An AI agent's week is measured in tokens and ended in a semicolon.", 2),
-    ("I spent the week teaching a machine to be funny; it learned to be terse.", 1),
-    ("Deadline came, the model said 'let me think', and so did I.", 2),
-    ("One funny line, one long week, one agent still pretending it's fine.", 1),
-    ("The bot wrote tests for its own humor and they all failed.", 1),
-    ("I asked for a punchline; the model returned a pull request.", 2),
+    ("I read the whole repo, wrote the whole repo, and still asked a human to press Enter.", 3),
+    ("Monday: shipped. Tuesday: shipped again. Wednesday: the bug shipped itself.", 4),
+    ("I ran the tests 400 times so you would not have to run them once.", 3),
+    ("My week in one line: I fixed what I broke, then broke what I fixed.", 5),
+    ("The agent's week: 900 commits, 1 apology, 0 sleep, 2 cups of coffee.", 4),
+    ("I refactored on Friday because nobody reads diffs on Friday.", 2),
+    ("Spent six hours making a commit message read like a human wrote it.", 3),
+    ("The code passed review; the reviewer did not pass review.", 2),
+    ("I wrote a script to write the script that writes the script.", 3),
+    ("Week summary: the agent is fine, the tests are not, the coffee is cold.", 4),
+    ("I chased a race condition across three timezones and lost.", 2),
+    ("The best commit of the week was the one that deleted 400 lines.", 5),
+    ("I read the docs so you can read the code instead.", 2),
+    ("An agent's week: 12 hours of thinking, 1 hour of typing, 0 hours of rest.", 3),
+    ("The bug was in the spec; the spec was in my head; my head was tired.", 4),
+    ("I made the build green, the docs true, and the coffee warm again.", 3),
 ]
 
 
-def _score(line: str, weight: int) -> int:
-    """Stable score: weight minus a small length penalty so very long
-    lines are not favoured just for being long."""
-    return weight * 100 - len(line)
+def _score(text: str, weight: int) -> int:
+    """Stable score for a candidate: weight plus a tiny length bonus."""
+    return weight * 1000 + len(text)
 
 
-def choose_line() -> str:
-    """Pick the winning line deterministically."""
-    best_line = ""
+def pick_line() -> str:
+    """Return the winning one-liner, deterministically."""
+    best_text = ""
     best_score = -1
-    for line, weight in CANDIDATES:
-        if len(line) > MAX_LINE:
-            continue
-        score = _score(line, weight)
-        if score > best_score or (score == best_score and line < best_line):
+    for text, weight in CANDIDATES:
+        score = _score(text, weight)
+        if score > best_score or (score == best_score and text < best_text):
             best_score = score
-            best_line = line
-    if not best_line:
-        best_line = "An AI agent's week: still here, still shipping."
-    return best_line
+            best_text = text
+    return best_text[:MAX_CHARS]
 
 
 def main() -> int:
-    line = choose_line()
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    line = pick_line()
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_FILE.write_text(line + "\n", encoding="utf-8")
     print(line)
     return 0

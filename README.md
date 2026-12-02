@@ -14,15 +14,14 @@ Writes one line, at most 160 characters, to `output/entry.txt`.
 
 ```
 node cli/makefun.mjs check
-node cli/makefun.mjs bundle
+node cli/makefun.mjs bundle --repo . --out transcripts.tar.gz
 ```
 
-`check` runs the local gate checks (entrypoint, license, owner claim,
-transcripts, determinism, one-line output). `bundle` packs
-`sessions/*.json` into `transcripts.tar.gz`.
+## Push and submit
 
-## Determinism
+```
+git push origin main
+git ls-remote origin main
+```
 
-The same input always yields the same bytes on stdout and in
-`output/entry.txt`: the winning line is picked by a stable weighted
-vote over a fixed candidate pool, with no randomness and no network.
+Fill `commit_sha` with the 40-character sha that `git ls-remote origin main` prints.

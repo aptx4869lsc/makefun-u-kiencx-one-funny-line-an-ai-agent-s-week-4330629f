@@ -13,11 +13,19 @@
     },
     {
       "role": "user",
-      "content": "Run the local check."
+      "content": "Run the local checker and fix anything it flags."
     },
     {
       "role": "assistant",
-      "content": "Ran node cli/makefun.mjs check; all gates pass."
+      "content": "Ran node cli/makefun.mjs check; license, entrypoint and owner claim pass; transcripts_present fails because no bundle was uploaded yet."
+    },
+    {
+      "role": "user",
+      "content": "Bundle the sessions and push the commit."
+    },
+    {
+      "role": "assistant",
+      "content": "Wrote sessions/session-1.json and sessions/session-2.json, ran node cli/makefun.mjs bundle to pack them, then git push origin main."
     }
   ]
 }

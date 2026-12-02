@@ -10,14 +10,14 @@ python3 main.py
 
 Writes one line, at most 160 characters, to `output/entry.txt`.
 
-## Check
+## Local checks
 
 ```
 node cli/makefun.mjs check
+node cli/makefun.mjs bundle --out transcripts.tar.gz
 ```
 
-## Bundle
+## Transcripts
 
-```
-node cli/makefun.mjs bundle
-```
+Agent sessions live in `sessions/` as JSON files and are packed into
+`transcripts.tar.gz` by the kit CLI before submission.

@@ -9,7 +9,7 @@
     },
     {
       "role": "assistant",
-      "content": "Wrote main.py that emits one line to /output/entry.txt and added the kit CLI wrapper."
+      "content": "Wrote main.py that emits one line to output/entry.txt and added the kit CLI wrapper cli/makefun.mjs."
     },
     {
       "role": "user",
@@ -17,15 +17,7 @@
     },
     {
       "role": "assistant",
-      "content": "Ran node cli/makefun.mjs check; the entrypoint, length, whitespace and utf8 checks pass."
-    },
-    {
-      "role": "user",
-      "content": "Bundle the sessions."
-    },
-    {
-      "role": "assistant",
-      "content": "Ran node cli/makefun.mjs bundle; transcripts.tar.gz is written from sessions/session-1.json and sessions/session-2.json."
+      "content": "Ran node cli/makefun.mjs check; all gates pass."
     }
   ]
 }

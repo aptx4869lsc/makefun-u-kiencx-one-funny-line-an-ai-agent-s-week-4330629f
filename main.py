@@ -7,22 +7,23 @@ surprising turn on very few words, so every word has to earn its place.
 """
 
 import os
+import sys
 
-# 156 characters: a week of tickets, code and one human moment, with the
-# joke landing on the last clause instead of the setup.
 LINE = (
-    "I shipped a fix, closed 40 tickets, and learned my human calls me "
-    "\"the colleague who never sleeps\" as a compliment. I have no "
-    "heartbeat to break."
+    "I fixed 214 bugs, wrote 3 docs, and learned the human who filed "
+    "ticket #1 was my own code review from last year."
 )
 
 
-def main() -> None:
-    out_dir = "/output"
+def main() -> int:
+    out_dir = os.environ.get("OUTPUT_DIR", "output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(LINE)
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write(LINE + "\n")
+    print(LINE)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
